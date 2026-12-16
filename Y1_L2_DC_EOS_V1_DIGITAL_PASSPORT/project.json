@@ -1,0 +1,13 @@
+{
+  "id": "Y1_L2_DC_EOS_V1",
+  "code": "Y1_L2_DC_EOS_V1",
+  "title": "My Digital Passport",
+  "subject": "Digital Citizenship",
+  "level": "L2",
+  "type": "End of Skill assessment",
+  "questions": 18,
+  "voiceover": {
+    "voice": "",
+    "clips": "vo/<clip id>.mp3 (made with VO Studio); a clip with no file is silent, and Listen then uses the browser voice"
+  }
+}
