@@ -19,6 +19,9 @@ const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let screen="intro",index=0,answers=[],order=[],sound=false,readTimer=null;
 
 /* How each question is answered. Every card has its own way of answering; k is the widget (see inputs.js). */
+/* The green button names what the learner is doing on this kind of question. */
+const BTN={switches:"Check",traffic:"Check",thumbs:"Check",padlock:"Check",ballot:"Check",bars:"Check",balloons:"Check",tabs:"Check",stairs:"Check",notify:"Check",sheet:"Check",dropdown:"Check",
+  drop:"Submit",order:"Submit",stamp:"Submit",connect:"Submit",carousel:"Submit",swipe:"Submit",hold:"Submit",slider:"Submit",bin:"Confirm",pin:"Pin it",chat:"Send"};
 const UI=[
   {"k":"switches","title":"Safety switches: switch on your answer"},
   {"k":"bin","title":"Drag the odd one out into the bin"},
@@ -173,13 +176,13 @@ function intro(){
     <h1>My Digital Passport</h1>
     <p>Welcome, digital citizen! Your passport has five stops: a harbour, a beach, a village, a pond and a hill.</p>
     <p>Every question has its own way to answer: drag, slide, flip, switch, pin or tap. Every answer earns a stamp.</p>
-    <ol class="steps"><li><b>1</b>Read the question. You can tap Listen to hear it.</li><li><b>2</b>Answer the way the card asks, then press Next. Back lets you change your mind.</li><li><b>3</b>Get your stamp and head for the next stop.</li></ol>
+    <ol class="steps"><li><b>1</b>Read the question. You can tap Listen to hear it.</li><li><b>2</b>Answer the way the card asks, then press the green button. Back lets you change your mind.</li><li><b>3</b>Get your stamp and head for the next stop.</li></ol>
     <button class="listen" id="introListen" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h8l9-8v26l-9-8H6Z" fill="currentColor"/><path d="M29 14q6 6 0 12M33 9q10 11 0 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Listen</button>`);
   $("introListen").onclick=()=>playVO("intro",window.NARRATION?NARRATION.intro:"");
 }
 function question(){
   const q=QUESTIONS[index],k=ILM_OF[index],u=UI[index];
-  show("question","","Next");
+  show("question","",BTN[u.k]||"Next");
   drawBook(k,index,false);
   const again=isAnswered(index);                       // coming back to a question already answered: no waiting
   const how=q.type===ARRANGE?"Put the steps in the order you would do them.":q.type===MULTI?"Choose all the right answers.":"";

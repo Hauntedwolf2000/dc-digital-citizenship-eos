@@ -28,6 +28,9 @@ const SECTION=[
 ];
 /* How each question is answered. Every question has its own window and its own way of answering.
    k = widget (see inputs.js); the other fields are the words shown on it. */
+/* The green button names what the learner is doing on this kind of question. */
+const BTN={switches:"Check",traffic:"Check",thumbs:"Check",padlock:"Check",ballot:"Check",bars:"Check",balloons:"Check",tabs:"Check",stairs:"Check",notify:"Check",sheet:"Check",dropdown:"Check",
+  drop:"Submit",order:"Submit",stamp:"Submit",connect:"Submit",carousel:"Submit",swipe:"Submit",hold:"Submit",slider:"Submit",bin:"Confirm",pin:"Pin it",chat:"Send"};
 const UI=[
   {"k":"drop","shape":"mail","title":"Drag an opening line into your email","slot":"Drop the greeting here"},
   {"k":"traffic","title":"Switch on the lamp beside your answer"},
@@ -162,11 +165,11 @@ function intro(){
     <h1>Profile Studio</h1>
     <p>Your online profile is almost empty. Five sections need building: your inbox, your persona, your digital trail, your shield and your balance.</p>
     <p>Each question has its own window and its own way to answer: drag, slide, flip, switch, pin or tap. Every answer lifts your profile strength.</p>
-    <ol class="steps"><li><b>1</b>Read the question as the window loads. Listen is there if you need it.</li><li><b>2</b>Answer it the way the window asks, then press Next. Back lets you change your mind.</li><li><b>3</b>Finish a section to unlock its badge on your profile.</li></ol>`);
+    <ol class="steps"><li><b>1</b>Read the question as the window loads. Listen is there if you need it.</li><li><b>2</b>Answer it the way the window asks, then press the green button. Back lets you change your mind.</li><li><b>3</b>Finish a section to unlock its badge on your profile.</li></ol>`);
 }
 function question(){
   const q=QUESTIONS[index],k=ILM_OF[index],s=SECTION[k],u=UI[index];
-  show("question","","Next");
+  show("question","",BTN[u.k]||"Next");
   paint(index);
   const again=isAnswered(index);                       // coming back to a question already answered: no waiting
   const how=q.type===MULTI?"Choose all the right answers.":"";

@@ -44,3 +44,4 @@ Large touch targets. Keys 1 to 4 pick an answer, Enter moves on.
 - After every answer the passport page grows in beside the question (the question shrinks to make room) and updates. When the next question comes it slides out again and the question fills the screen.
 - The "Question n of N" label was removed; the footer progress bar shows where the learner is.
 - The hint icon shows an animated hand (SVG, not an emoji) that taps, drags or holds on the current question, with a one-line instruction.
+- The green button changes with the question: Check, Submit, Send, Confirm or Pin it (see `BTN` in js/app.js); Continue on milestones.
