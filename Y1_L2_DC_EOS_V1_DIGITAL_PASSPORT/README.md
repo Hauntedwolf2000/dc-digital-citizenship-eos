@@ -41,6 +41,6 @@ Level 3 (Profile Studio) has no voice-over.
 Large touch targets. Keys 1 to 4 pick an answer, Enter moves on.
 
 ## Transitions and hint
-- After every answer the question window slides out, the passport page slides in and updates, slides out again, and the next question slides in. The slides always play, even when the system has animations turned off.
+- After every answer the passport page grows in beside the question (the question shrinks to make room) and updates. When the next question comes it slides out again and the question fills the screen.
 - The "Question n of N" label was removed; the footer progress bar shows where the learner is.
 - The hint icon shows an animated hand (SVG, not an emoji) that taps, drags or holds on the current question, with a one-line instruction.

@@ -32,6 +32,6 @@ Recall/Understand 4, Application 6, HOTS 10 (152 in all). Pick-all questions nee
 Same as the other EOS projects: `index.html`, `css/main.css`, `js/questions.js`, `js/app.js`, `img/ulipsu-logo.png`, `audio/bgm.wav`, plus `fonts/` (Nunito, bundled). Fixed 1920 x 1080 stage scaled to the window, a milestone after each section, a submit page and a result report. Reading time before options open is 5 seconds, or 8 for questions over 85 characters. No voice-over (Level 2 only has it); the Listen button reads the question aloud with the browser voice. Keys A to C (or 1 to 4) pick an answer, Enter moves on.
 
 ## Transitions and hint
-- After every answer the question window slides out, the profile card slides in and updates, slides out again, and the next question slides in. The slides always play, even when the system has animations turned off.
+- After every answer the profile card grows in beside the question (the question shrinks to make room) and updates. When the next question comes it slides out again and the question fills the screen.
 - The "Question n of N" label was removed; the footer progress bar shows where the learner is.
 - The hint icon shows an animated hand (SVG, not an emoji) that taps, drags or holds on the current question, with a one-line instruction.

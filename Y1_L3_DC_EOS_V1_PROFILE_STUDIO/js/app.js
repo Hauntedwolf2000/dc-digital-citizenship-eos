@@ -116,37 +116,26 @@ function drawProg(){
   prog.setAttribute("aria-valuenow",got);
 }
 const paint=(done,pts)=>drawMe(done,pts);
-/* After each answer the profile card slides in, updates, and slides out; then the next question slides in. */
+/* After each answer the profile card grows in beside the question and the question shrinks.
+   When the next question comes, it slides out again and the question fills the screen. */
 let moving=false;
 const EASE="cubic-bezier(.25,.9,.3,1)";
-const glideEl=document.createElement("div");glideEl.className="glide";glideEl.hidden=true;stage.appendChild(glideEl);
-const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(70%)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:EASE});};
+const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(40px)",opacity:.2},{transform:"none",opacity:1}],{duration:500,easing:EASE});};
 function glide(k,done,go){
   if(!win.animate){go();return;}
   moving=true;nextBtn.disabled=true;backBtn.disabled=true;
   if("speechSynthesis" in window)speechSynthesis.cancel();
-  const out=win.animate([{transform:"none",opacity:1},{transform:"translateX(-70%)",opacity:0}],{duration:380,easing:"ease-in",fill:"forwards"});
+  const was=Math.round((done-1)/TOTAL*100),now=Math.round(done/TOTAL*100);
+  paint(done);
+  const bar=me.querySelector(".strength b"),num=me.querySelector(".strength strong");
+  if(bar&&num){num.textContent=was+"%";bar.animate([{width:was+"%"},{width:now+"%"}],{duration:700,delay:700,fill:"both"});setTimeout(()=>{num.textContent=now+"%";},1100);}
+  const av=me.querySelector(".avwrap");if(av)av.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:500,delay:700});
+  stage.classList.add("with-block");
   setTimeout(()=>{
-    paint(done);
-    const r=me.getBoundingClientRect(),sc=CTX.scale(),blk=me;
-    const c=blk.cloneNode(true);c.removeAttribute("id");c.style.cssText="width:"+r.width/sc+"px;height:"+r.height/sc+"px;margin:0";
-    blk.style.visibility="hidden";
-    glideEl.innerHTML="";glideEl.appendChild(c);glideEl.hidden=false;
-    const shade=glideEl.animate([{background:"rgba(10,8,20,0)"},{background:"rgba(10,8,20,.55)"}],{duration:420,fill:"forwards"});
-    c.animate([{transform:"translateX(120%)"},{transform:"none"}],{duration:520,easing:EASE});
-    const was=Math.round((done-1)/TOTAL*100),now=Math.round(done/TOTAL*100),bar=c.querySelector(".strength b"),num=c.querySelector(".strength strong");
-    if(bar&&num){num.textContent=was+"%";bar.animate([{width:was+"%"},{width:now+"%"}],{duration:700,delay:600,fill:"both"});setTimeout(()=>{num.textContent=now+"%";},1000);}
-    const av=c.querySelector(".avwrap");if(av)av.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:500,delay:600});
-    setTimeout(()=>{
-      c.animate([{transform:"none"},{transform:"translateX(-120%)"}],{duration:450,easing:"ease-in",fill:"forwards"});
-      glideEl.animate([{background:"rgba(10,8,20,.55)"},{background:"rgba(10,8,20,0)"}],{duration:450,fill:"forwards"});
-    },2020);
-    setTimeout(()=>{
-      glideEl.hidden=true;glideEl.innerHTML="";shade.cancel();blk.style.visibility="";out.cancel();
-      moving=false;backBtn.disabled=false;
-      go();slideIn(win);
-    },2470);
-  },380);
+    stage.classList.remove("with-block");
+    backBtn.disabled=false;moving=false;
+    go();slideIn(win);
+  },2400);
 }
 
 /* ---------- Result badge: a profile card that gains a check for each level ---------- */

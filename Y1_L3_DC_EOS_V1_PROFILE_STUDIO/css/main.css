@@ -232,7 +232,10 @@ button{font:inherit;color:inherit}
 .hand{position:absolute;left:0;top:0;width:112px;height:133px;transform-origin:41px 5px;filter:drop-shadow(0 8px 0 #0006);pointer-events:none}
 .rip{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:8px solid #fff;opacity:0;pointer-events:none}
 
-/* during a question the window uses the full width; the profile card only appears when it slides in */
-#stage[data-screen=question] .app{grid-template-columns:minmax(0,1fr);justify-items:center}
-#stage[data-screen=question] .win{width:100%;max-width:1500px}
-#stage[data-screen=question] .app>.me{position:absolute;left:0;top:0;width:540px;height:816px;visibility:hidden;pointer-events:none}
+/* during a question the window is wide; after an answer the profile card grows in beside it and the window shrinks */
+#stage[data-screen=question] .app{display:flex;justify-content:center;gap:0}
+#stage[data-screen=question] .win{flex:0 1 1660px;min-width:0;transition:flex-basis .65s cubic-bezier(.25,.9,.3,1)}
+#stage[data-screen=question] .me{flex:0 0 0;width:0;min-width:0;margin-left:0;padding:0;border-width:0;overflow:hidden;opacity:0;transition:flex-basis .65s cubic-bezier(.25,.9,.3,1),width .65s cubic-bezier(.25,.9,.3,1),margin .65s,padding .65s,opacity .4s}
+#stage[data-screen=question] .me>*{min-width:496px;flex:none}
+#stage[data-screen=question].with-block .win{flex-basis:1300px}
+#stage[data-screen=question].with-block .me{flex-basis:540px;width:540px;margin-left:20px;padding:20px 22px 22px;border-width:5px;opacity:1}

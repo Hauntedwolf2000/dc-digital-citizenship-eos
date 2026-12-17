@@ -402,35 +402,23 @@ function back(){
   else if(screen==="milestone"){index--;question();}
   else if(screen==="confirm"){index=TOTAL-1;question();}
 }
-/* After each answer the passport page slides in, updates, and slides out; then the next question slides in. */
+/* After each answer the passport page grows in beside the question and the question shrinks.
+   When the next question comes, it slides out again and the question fills the screen. */
 let moving=false;
 const EASE="cubic-bezier(.25,.9,.3,1)";
-const glideEl=document.createElement("div");glideEl.className="glide";glideEl.hidden=true;stage.appendChild(glideEl);
-const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(70%)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:EASE});};
+const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(40px)",opacity:.2},{transform:"none",opacity:1}],{duration:500,easing:EASE});};
 function glide(k,done,go){
   if(!pad.animate){go();return;}
   moving=true;nextBtn.disabled=true;backBtn.disabled=true;
   stopVO();
-  const out=pad.animate([{transform:"none",opacity:1},{transform:"translateX(-70%)",opacity:0}],{duration:380,easing:"ease-in",fill:"forwards"});
+  drawBook(k,done,true);
+  book.querySelectorAll(".stamp.fresh").forEach(e=>{e.style.animationDelay=".7s";});
+  stage.classList.add("with-block");
   setTimeout(()=>{
-    drawBook(k,done,true);
-    const r=book.getBoundingClientRect(),sc=CTX.scale(),blk=book;
-    const c=blk.cloneNode(true);c.removeAttribute("id");c.style.cssText="width:"+r.width/sc+"px;height:"+r.height/sc+"px;margin:0";
-    blk.style.visibility="hidden";
-    glideEl.innerHTML="";glideEl.appendChild(c);glideEl.hidden=false;
-    const shade=glideEl.animate([{background:"rgba(10,8,20,0)"},{background:"rgba(10,8,20,.55)"}],{duration:420,fill:"forwards"});
-    c.animate([{transform:"translateX(120%)"},{transform:"none"}],{duration:520,easing:EASE});
-    c.querySelectorAll(".stamp.fresh").forEach(e=>{e.style.animationDelay=".6s";});
-    setTimeout(()=>{
-      c.animate([{transform:"none"},{transform:"translateX(-120%)"}],{duration:450,easing:"ease-in",fill:"forwards"});
-      glideEl.animate([{background:"rgba(10,8,20,.55)"},{background:"rgba(10,8,20,0)"}],{duration:450,fill:"forwards"});
-    },2020);
-    setTimeout(()=>{
-      glideEl.hidden=true;glideEl.innerHTML="";shade.cancel();blk.style.visibility="";out.cancel();
-      moving=false;backBtn.disabled=false;
-      go();slideIn(pad);
-    },2470);
-  },380);
+    stage.classList.remove("with-block");
+    backBtn.disabled=false;moving=false;
+    go();slideIn(pad);
+  },2400);
 }
 const dialogOpen=()=>document.querySelector(".overlay:not([hidden])");
 const HAND='<svg class="hand" id="hand" viewBox="0 0 64 76" aria-hidden="true"><path d="M17 46V10a7 7 0 0 1 14 0v24c0-4 3-6 6-6s6 2 6 6c0-3 3-5 6-5s6 2 6 5c0-2 3-4 5-4s5 2 5 5v14c0 12-8 22-22 22h-4c-8 0-12-4-16-10L8 52c-2-3 0-7 4-7 3 0 5 2 5 4Z" fill="#fff" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/><path d="M31 34v10M43 34v8M55 35v8" stroke="#14213d" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
