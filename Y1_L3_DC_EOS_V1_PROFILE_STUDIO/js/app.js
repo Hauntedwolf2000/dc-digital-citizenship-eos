@@ -116,6 +116,38 @@ function drawProg(){
   prog.setAttribute("aria-valuenow",got);
 }
 const paint=(done,pts)=>drawMe(done,pts);
+/* After each answer the profile card slides in, updates, and slides out; then the next question slides in. */
+let moving=false;
+const EASE="cubic-bezier(.25,.9,.3,1)";
+const glideEl=document.createElement("div");glideEl.className="glide";glideEl.hidden=true;stage.appendChild(glideEl);
+const slideIn=el=>{if(!still&&el.animate)el.animate([{transform:"translateX(70%)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:EASE});};
+function glide(k,done,go){
+  if(still||!win.animate){go();return;}
+  moving=true;nextBtn.disabled=true;backBtn.disabled=true;
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  const out=win.animate([{transform:"none",opacity:1},{transform:"translateX(-70%)",opacity:0}],{duration:380,easing:"ease-in",fill:"forwards"});
+  setTimeout(()=>{
+    paint(done);
+    const r=me.getBoundingClientRect(),sc=CTX.scale(),blk=me;
+    const c=blk.cloneNode(true);c.removeAttribute("id");c.style.cssText="width:"+r.width/sc+"px;height:"+r.height/sc+"px;margin:0";
+    blk.style.visibility="hidden";
+    glideEl.innerHTML="";glideEl.appendChild(c);glideEl.hidden=false;
+    const shade=glideEl.animate([{background:"rgba(10,8,20,0)"},{background:"rgba(10,8,20,.55)"}],{duration:420,fill:"forwards"});
+    c.animate([{transform:"translateX(120%)"},{transform:"none"}],{duration:520,easing:EASE});
+    const was=Math.round((done-1)/TOTAL*100),now=Math.round(done/TOTAL*100),bar=c.querySelector(".strength b"),num=c.querySelector(".strength strong");
+    if(bar&&num){num.textContent=was+"%";bar.animate([{width:was+"%"},{width:now+"%"}],{duration:700,delay:600,fill:"both"});setTimeout(()=>{num.textContent=now+"%";},1000);}
+    const av=c.querySelector(".avwrap");if(av)av.animate([{transform:"scale(1)"},{transform:"scale(1.05)"},{transform:"scale(1)"}],{duration:500,delay:600});
+    setTimeout(()=>{
+      c.animate([{transform:"none"},{transform:"translateX(-120%)"}],{duration:450,easing:"ease-in",fill:"forwards"});
+      glideEl.animate([{background:"rgba(10,8,20,.55)"},{background:"rgba(10,8,20,0)"}],{duration:450,fill:"forwards"});
+    },2020);
+    setTimeout(()=>{
+      glideEl.hidden=true;glideEl.innerHTML="";shade.cancel();blk.style.visibility="";out.cancel();
+      moving=false;backBtn.disabled=false;
+      go();slideIn(win);
+    },2470);
+  },380);
+}
 
 /* ---------- Result badge: a profile card that gains a check for each level ---------- */
 const PRIZE=[1,2,3,4].map(t=>{
@@ -151,7 +183,7 @@ function question(){
   const how=q.type===MULTI?"Choose all the right answers.":"";
   window_(s.title,`${CHROME[k](k)}
     <div class="ask${q.question.length>100?" long":""}">
-    <div class="meta"><span class="tag">${esc(s.name)}</span><span>Question ${index+1} of ${TOTAL}</span>${"speechSynthesis" in window?`<button class="listen" id="listen" type="button" aria-label="Read the question aloud"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h8l9-8v26l-9-8H6Z" fill="currentColor"/><path d="M29 14q6 6 0 12M33 9q10 11 0 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Listen</button>`:""}</div>
+    <div class="meta"><span class="tag">${esc(s.name)}</span>${"speechSynthesis" in window?`<button class="listen" id="listen" type="button" aria-label="Read the question aloud"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 15h8l9-8v26l-9-8H6Z" fill="currentColor"/><path d="M29 14q6 6 0 12M33 9q10 11 0 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Listen</button>`:""}</div>
     <div class="qtext" id="qtext" tabindex="-1">${esc(q.question)}</div>
     <div class="status${again?" ready":""}" id="status"><i></i><span>${again?"Ready: change your answer if you like":"Loading the window"}</span><div class="wait"><b id="wait"></b></div></div>
     ${how?`<p class="how">${how}</p>`:""}
@@ -268,7 +300,7 @@ const CTX={
 };
 function choose(i){
   const host=$("inp"),q=QUESTIONS[index];
-  if(screen!=="question"||!host||host.classList.contains("locked")||!order[index][i])return;
+  if(moving||screen!=="question"||!host||host.classList.contains("locked")||!order[index][i])return;
   const o=order[index][i].original;
   if(q.type===MULTI){
     const a=answers[index],at=a.indexOf(o);
@@ -318,13 +350,15 @@ function levelBars(s){
     `<div class="bar"><span>${esc(k)}</span><em>${v.p}/${v.max}</em><i><b style="width:${v.max?v.p/v.max*100:0}%"></b></i></div>`).join("");
 }
 function next(){
-  if(nextBtn.disabled||nextBtn.hidden)return;
+  if(moving||nextBtn.disabled||nextBtn.hidden)return;
   if(screen==="intro")start();
   else if(screen==="question"){
-    const k=ILM_OF[index];
-    index++;
-    if(index>=TOTAL)confirmScreen();                 // the last section goes straight to the submit page
-    else if(ILM_OF[index]!==k)milestone(k);else question();
+    const i=index,k=ILM_OF[i];
+    glide(k,i+1,()=>{
+      index=i+1;
+      if(index>=TOTAL)confirmScreen();               // the last section goes straight to the submit page
+      else if(ILM_OF[index]!==k)milestone(k);else question();
+    });
   }
   else if(screen==="milestone"){question();}
   else if(screen==="confirm"){setSound(false);report();}
@@ -332,16 +366,63 @@ function next(){
 }
 // Back goes to the question before; the answer is still there and can be changed until you submit.
 function back(){
+  if(moving)return;
   if(screen==="question"&&index>0){index--;question();}
   else if(screen==="milestone"){index--;question();}
   else if(screen==="confirm"){index=TOTAL-1;question();}
 }
 const dialogOpen=()=>document.querySelector(".overlay:not([hidden])");
+const HAND='<svg class="hand" id="hand" viewBox="0 0 64 76" aria-hidden="true"><path d="M17 46V10a7 7 0 0 1 14 0v24c0-4 3-6 6-6s6 2 6 6c0-3 3-5 6-5s6 2 6 5c0-2 3-4 5-4s5 2 5 5v14c0 12-8 22-22 22h-4c-8 0-12-4-16-10L8 52c-2-3 0-7 4-7 3 0 5 2 5 4Z" fill="#fff" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/><path d="M31 34v10M43 34v8M55 35v8" stroke="#14213d" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+/* The hint: a hand shows what to do on this question. It taps, drags or holds, and says it in one line. */
+const HINT={
+  drop:{from:".chip",to:"#slot",t:"Drag an answer into the box. Tapping it works too."},
+  order:{from:".chip",to:".sl",t:"Drag the steps into order. Tapping them works too."},
+  bin:{from:".bcard",to:"#bin",t:"Drag the odd one out into the bin."},
+  stamp:{from:"#rub",to:".paper",t:"Drag the stamp onto your answer."},
+  connect:{from:"#plug",to:".tgt",t:"Drag the plug to your answer."},
+  slider:{from:"#knob",move:[330,0],t:"Slide the dial to your answer."},
+  swipe:{from:"#tc",move:[360,0],t:"Swipe the card right to choose it, or tap Choose."},
+  hold:{from:".holdc",hold:true,t:"Press and hold your answer until the ring fills."},
+  carousel:{from:"#cr",t:"Tap the arrows to flip, then press the choose button."},
+  dropdown:{from:"#ddf",t:"Tap the menu, then tap your answer."},
+  switches:{t:"Tap a switch to turn it on."},thumbs:{t:"Tap the thumbs up on every right answer."},
+  traffic:{from:".lamp",t:"Switch on the lamp beside your answer."},padlock:{t:"Tap the lock you want to open."},
+  ballot:{t:"Tap a box to tick it."},balloons:{t:"Tap the balloon you choose."},bars:{t:"Tap a bar to raise it."},
+  tabs:{t:"Tap the tab you want to open."},pin:{t:"Tap a note to pin it."},sheet:{t:"Tap the action you choose."},
+  chat:{t:"Tap a reply to send it."},stairs:{t:"Tap the step you choose."},notify:{t:"Tap the notification you choose."}
+};
+let handAnims=[];
 function help(open){
-  $("overlay").hidden=!open;
-  (open?$("closeDialog"):$("helpBtn")).focus();
+  const ov=$("overlay");
+  handAnims.forEach(a=>a.cancel());handAnims=[];
+  if(open&&moving)return;
+  ov.hidden=!open;
+  if(!open){ov.innerHTML="";$("helpBtn").focus();return;}
+  const host=$("inp"),onQ=screen==="question"&&host,spec=onQ?(HINT[UI[index].k]||{}):{};
+  const A=(onQ&&host.querySelector(spec.from||".opt"))||nextBtn;
+  const B=onQ&&spec.to?host.querySelector(spec.to):null;
+  const text=onQ?spec.t||"Tap your answer.":(screen==="intro"?"Press the green button to begin.":"Press the green button to carry on.");
+  ov.innerHTML='<div class="hbub">'+text+'<small>Tap anywhere to close</small></div><i class="rip" id="rip"></i>'+HAND;
+  const s=CTX.scale(),st=stage.getBoundingClientRect();
+  const pt=el=>{const r=el.getBoundingClientRect();return [(r.left+r.width/2-st.left)/s,(r.top+r.height/2-st.top)/s];};
+  const [ax,ay]=pt(A);
+  let [bx,by]=B?pt(B):spec.move?[ax+spec.move[0],ay+spec.move[1]]:[ax,ay];
+  const hand=$("hand"),rip=$("rip"),TX=41,TY=5;
+  const at=(x,y,k)=>"translate("+(x-TX)+"px,"+(y-TY)+"px) scale("+(k||1)+")";
+  rip.style.left=ax+"px";rip.style.top=ay+"px";
+  if(still||!hand.animate){hand.style.transform=at(ax,ay);return;}
+  const drag=B||spec.move;
+  const frames=drag
+    ?[{transform:at(ax+90,ay+110),opacity:0,offset:0},{transform:at(ax,ay),opacity:1,offset:.2},{transform:at(ax,ay,.88),opacity:1,offset:.28},{transform:at(bx,by,.88),opacity:1,offset:.7},{transform:at(bx,by),opacity:1,offset:.78},{transform:at(bx,by),opacity:0,offset:1}]
+    :spec.hold
+    ?[{transform:at(ax+90,ay+110),opacity:0,offset:0},{transform:at(ax,ay),opacity:1,offset:.2},{transform:at(ax,ay,.88),opacity:1,offset:.26},{transform:at(ax,ay,.88),opacity:1,offset:.8},{transform:at(ax,ay),opacity:1,offset:.86},{transform:at(ax,ay),opacity:0,offset:1}]
+    :[{transform:at(ax+90,ay+110),opacity:0,offset:0},{transform:at(ax,ay),opacity:1,offset:.35},{transform:at(ax,ay,.86),opacity:1,offset:.5},{transform:at(ax,ay),opacity:1,offset:.65},{transform:at(ax,ay),opacity:0,offset:1}];
+  const dur=drag?3200:spec.hold?3000:2000;
+  handAnims.push(hand.animate(frames,{duration:dur,iterations:Infinity,easing:"ease-in-out"}));
+  if(!drag)handAnims.push(rip.animate([{transform:"scale(.3)",opacity:0,offset:0},{transform:"scale(.3)",opacity:.9,offset:spec.hold?.26:.5},{transform:"scale(1.7)",opacity:0,offset:spec.hold?.8:.85},{transform:"scale(1.7)",opacity:0,offset:1}],{duration:dur,iterations:Infinity}));
 }
 function askRestart(open){
+  if(open&&moving)return;
   $("overlayRestart").hidden=!open;
   (open?$("restartNo"):$("restartBtn")).focus();
 }
@@ -354,7 +435,7 @@ function restart(){
 nextBtn.onclick=next;
 backBtn.onclick=back;
 $("helpBtn").onclick=()=>help(true);
-$("closeDialog").onclick=()=>help(false);
+$("overlay").onclick=()=>help(false);
 $("soundBtn").onclick=()=>setSound(!sound);
 $("restartBtn").onclick=()=>askRestart(true);
 $("restartNo").onclick=()=>askRestart(false);

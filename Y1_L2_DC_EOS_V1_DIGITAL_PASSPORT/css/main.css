@@ -180,3 +180,12 @@ button{font:inherit;color:inherit}
 
 /* stamps fill the passport slots by width, so a tall slot never crops them */
 .slot .stamp{width:90%;height:auto;max-height:none}
+
+/* slide: the block that slides in after each answer */
+.glide{position:absolute;left:0;right:0;top:104px;bottom:116px;z-index:4;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+/* hint hand */
+#overlay{cursor:pointer;background:#0a090f99}
+.hbub{position:absolute;left:50%;top:128px;transform:translateX(-50%);max-width:1200px;padding:22px 44px 18px;border:5px solid var(--ink);border-radius:30px;background:#fff;color:var(--ink);font:800 40px/1.25 var(--font);text-align:center;box-shadow:0 8px 0 #0008}
+.hbub small{display:block;margin-top:8px;font:700 24px/1 var(--font);opacity:.55}
+.hand{position:absolute;left:0;top:0;width:112px;height:133px;transform-origin:41px 5px;filter:drop-shadow(0 8px 0 #0006);pointer-events:none}
+.rip{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:8px solid #fff;opacity:0;pointer-events:none}
