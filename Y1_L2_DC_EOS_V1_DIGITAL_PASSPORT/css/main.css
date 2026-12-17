@@ -189,3 +189,8 @@ button{font:inherit;color:inherit}
 .hbub small{display:block;margin-top:8px;font:700 24px/1 var(--font);opacity:.55}
 .hand{position:absolute;left:0;top:0;width:112px;height:133px;transform-origin:41px 5px;filter:drop-shadow(0 8px 0 #0006);pointer-events:none}
 .rip{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:8px solid #fff;opacity:0;pointer-events:none}
+
+/* during a question the card uses the full width; the passport page only appears when it slides in */
+#stage[data-screen=question] .app{grid-template-columns:minmax(0,1fr)}
+#stage[data-screen=question] .pad{width:100%;max-width:1400px;margin:0 auto;padding:24px}
+#stage[data-screen=question] .app>.book{position:absolute;left:0;top:0;width:860px;height:860px;visibility:hidden;pointer-events:none}

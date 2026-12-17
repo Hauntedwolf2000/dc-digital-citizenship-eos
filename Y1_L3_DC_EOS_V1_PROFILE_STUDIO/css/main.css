@@ -231,3 +231,8 @@ button{font:inherit;color:inherit}
 .hbub small{display:block;margin-top:8px;font:700 24px/1 var(--font);opacity:.55}
 .hand{position:absolute;left:0;top:0;width:112px;height:133px;transform-origin:41px 5px;filter:drop-shadow(0 8px 0 #0006);pointer-events:none}
 .rip{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:8px solid #fff;opacity:0;pointer-events:none}
+
+/* during a question the window uses the full width; the profile card only appears when it slides in */
+#stage[data-screen=question] .app{grid-template-columns:minmax(0,1fr);justify-items:center}
+#stage[data-screen=question] .win{width:100%;max-width:1500px}
+#stage[data-screen=question] .app>.me{position:absolute;left:0;top:0;width:540px;height:816px;visibility:hidden;pointer-events:none}
