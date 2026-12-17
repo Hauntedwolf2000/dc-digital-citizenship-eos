@@ -406,9 +406,9 @@ function back(){
 let moving=false;
 const EASE="cubic-bezier(.25,.9,.3,1)";
 const glideEl=document.createElement("div");glideEl.className="glide";glideEl.hidden=true;stage.appendChild(glideEl);
-const slideIn=el=>{if(!still&&el.animate)el.animate([{transform:"translateX(70%)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:EASE});};
+const slideIn=el=>{if(el.animate)el.animate([{transform:"translateX(70%)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:EASE});};
 function glide(k,done,go){
-  if(still||!pad.animate){go();return;}
+  if(!pad.animate){go();return;}
   moving=true;nextBtn.disabled=true;backBtn.disabled=true;
   stopVO();
   const out=pad.animate([{transform:"none",opacity:1},{transform:"translateX(-70%)",opacity:0}],{duration:380,easing:"ease-in",fill:"forwards"});
@@ -471,7 +471,7 @@ function help(open){
   const hand=$("hand"),rip=$("rip"),TX=41,TY=5;
   const at=(x,y,k)=>"translate("+(x-TX)+"px,"+(y-TY)+"px) scale("+(k||1)+")";
   rip.style.left=ax+"px";rip.style.top=ay+"px";
-  if(still||!hand.animate){hand.style.transform=at(ax,ay);return;}
+  if(!hand.animate){hand.style.transform=at(ax,ay);return;}
   const drag=B||spec.move;
   const frames=drag
     ?[{transform:at(ax+90,ay+110),opacity:0,offset:0},{transform:at(ax,ay),opacity:1,offset:.2},{transform:at(ax,ay,.88),opacity:1,offset:.28},{transform:at(bx,by,.88),opacity:1,offset:.7},{transform:at(bx,by),opacity:1,offset:.78},{transform:at(bx,by),opacity:0,offset:1}]
